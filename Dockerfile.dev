@@ -1,0 +1,12 @@
+FROM golang:1.26-alpine
+
+WORKDIR /app
+
+RUN go install github.com/air-verse/air@latest
+COPY go.mod go.sum* ./
+RUN go mod download
+
+COPY . .
+
+# Air will utilize the .air.toml configuration to target the proper sub-directory
+CMD ["air", "-c", ".air.toml"]

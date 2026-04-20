@@ -1,0 +1,17 @@
+# Binaries
+bin/
+main
+
+# IDEs
+.idea/
+.vscode/
+
+# Environment variables
+.env
+
+# Go dependencies
+vendor/
+
+# Temporary files
+tmp/
+*.log

@@ -1,0 +1,9 @@
+.git
+.air.toml
+docker-compose.yml
+Dockerfile.dev
+tmp
+docs/docs.go
+docs/swagger.json
+docs/swagger.yaml
+vendor

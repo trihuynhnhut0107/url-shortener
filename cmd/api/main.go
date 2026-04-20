@@ -59,14 +59,20 @@ func main() {
 	mux.Handle("/shorten", middleware.APIKeyMiddleware(cfg.APIKey)(http.HandlerFunc(urlHandler.Shorten)))
 	mux.HandleFunc("/", urlHandler.Redirect)
 
-	log.Println("URL Shortener API Booted!")
-	log.Println("Swagger Documentation available at http://localhost:8080/swagger/index.html")
+	log.Println("URL Shortener API Booted on port " + cfg.Port)
+	
+	// Use BaseURL for Swagger log to be accurate in production
+	swaggerURL := cfg.BaseURL
+	if swaggerURL[len(swaggerURL)-1] != '/' {
+		swaggerURL += "/"
+	}
+	log.Printf("Swagger Documentation available at %sswagger/index.html\n", swaggerURL)
 
 	// 5. Apply Global Middleware
 	handler := middleware.EnableCORS(mux)
 
 	// 6. Ignition
-	if err := http.ListenAndServe(":8080", handler); err != nil {
+	if err := http.ListenAndServe(":"+cfg.Port, handler); err != nil {
 		log.Fatalf("Server interrupted: %v", err)
 	}
 }

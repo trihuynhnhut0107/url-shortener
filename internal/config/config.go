@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"log"
 	"os"
 
@@ -8,32 +9,49 @@ import (
 )
 
 type Config struct {
-	DBDSN   string
+	DBHost     string
+	DBUser     string
+	DBPassword string
+	DBName     string
+	DBPort     string
+	DBSSLMode  string
+	DBDSN      string // Fallback for raw connection strings
+
 	APIKey  string
 	BaseURL string
 	Port    string
 }
 
 func Load() *Config {
-	// Try loading .env file, but don't fail if it's missing (e.g. in production)
 	if err := godotenv.Load(); err != nil {
 		log.Println("Note: .env file not found, using environment variables directly")
 	}
 
-	// DATABASE_URL is standard for Render PostgreSQL
-	// DB_DSN is the legacy name used in this project's local setup
-	dbDSN := os.Getenv("DB_DSN")
-	if dbDSN == "" {
-		dbDSN = os.Getenv("DATABASE_URL")
-	}
-
 	return &Config{
-		DBDSN:   dbDSN,
+		DBHost:     os.Getenv("DB_HOST"),
+		DBUser:     os.Getenv("DB_USER"),
+		DBPassword: os.Getenv("DB_PASSWORD"),
+		DBName:     os.Getenv("DB_NAME"),
+		DBPort:     getEnvOrDefault("DB_PORT", "5432"),
+		DBSSLMode:  getEnvOrDefault("DB_SSLMODE", "disable"),
+		DBDSN:      os.Getenv("DATABASE_URL"), // Render fallback
+
 		APIKey:  getEnvOrDefault("API_KEY", "fallback-dev-key"),
 		BaseURL: getEnvOrDefault("BASE_URL", "http://localhost:8080/"),
 		Port:    getEnvOrDefault("PORT", "8080"),
 	}
 }
+
+func (c *Config) GetDBDSN() string {
+	// If individual fields are provided, construct the DSN
+	if c.DBHost != "" && c.DBUser != "" {
+		return fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s TimeZone=UTC",
+			c.DBHost, c.DBUser, c.DBPassword, c.DBName, c.DBPort, c.DBSSLMode)
+	}
+	// Otherwise, use the raw fallback (e.g. from Render)
+	return c.DBDSN
+}
+
 
 func getEnvOrDefault(key, fallback string) string {
 	if val, ok := os.LookupEnv(key); ok {

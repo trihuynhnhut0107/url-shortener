@@ -39,7 +39,7 @@ func main() {
 	cfg := config.Load()
 
 	// 2. Initialize Database
-	database, err := db.InitPostgres(cfg.DBDSN)
+	database, err := db.InitPostgres(cfg.GetDBDSN())
 	if err != nil {
 		log.Fatalf("Fatal: Database initialization failed: %v", err)
 	}

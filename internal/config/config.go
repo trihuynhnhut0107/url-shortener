@@ -17,9 +17,10 @@ type Config struct {
 	DBSSLMode  string
 	DBDSN      string // Fallback for raw connection strings
 
-	APIKey  string
-	BaseURL string
-	Port    string
+	APIKey         string
+	BaseURL        string
+	Port           string
+	AllowedOrigins string
 }
 
 func Load() *Config {
@@ -28,17 +29,18 @@ func Load() *Config {
 	}
 
 	return &Config{
-		DBHost:     os.Getenv("DB_HOST"),
-		DBUser:     os.Getenv("DB_USER"),
-		DBPassword: os.Getenv("DB_PASSWORD"),
-		DBName:     os.Getenv("DB_NAME"),
-		DBPort:     getEnvOrDefault("DB_PORT", "5432"),
-		DBSSLMode:  getEnvOrDefault("DB_SSLMODE", "disable"),
-		DBDSN:      os.Getenv("DATABASE_URL"), // Render fallback
+		DBHost:         os.Getenv("DB_HOST"),
+		DBUser:         os.Getenv("DB_USER"),
+		DBPassword:     os.Getenv("DB_PASSWORD"),
+		DBName:         os.Getenv("DB_NAME"),
+		DBPort:         getEnvOrDefault("DB_PORT", "5432"),
+		DBSSLMode:      getEnvOrDefault("DB_SSLMODE", "disable"),
+		DBDSN:          os.Getenv("DATABASE_URL"), // Render fallback
 
-		APIKey:  getEnvOrDefault("API_KEY", "fallback-dev-key"),
-		BaseURL: getEnvOrDefault("BASE_URL", "http://localhost:8080/"),
-		Port:    getEnvOrDefault("PORT", "8080"),
+		APIKey:         getEnvOrDefault("API_KEY", "fallback-dev-key"),
+		BaseURL:        getEnvOrDefault("BASE_URL", "http://localhost:8080/"),
+		Port:           getEnvOrDefault("PORT", "8080"),
+		AllowedOrigins: getEnvOrDefault("ALLOWED_ORIGINS", "*"),
 	}
 }
 

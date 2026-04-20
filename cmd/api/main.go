@@ -69,7 +69,7 @@ func main() {
 	log.Printf("Swagger Documentation available at %sswagger/index.html\n", swaggerURL)
 
 	// 5. Apply Global Middleware
-	handler := middleware.EnableCORS(mux)
+	handler := middleware.EnableCORS(mux, cfg.AllowedOrigins)
 
 	// 6. Ignition
 	if err := http.ListenAndServe(":"+cfg.Port, handler); err != nil {
